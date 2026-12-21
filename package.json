@@ -1,9 +1,9 @@
 {
   "name": "hana-deepseek-account",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
-  "description": "用 DeepSeek 帐号登录，为 Hana 提供原生模型路由",
+  "description": "用 DeepSeek 帐号登录，为 Hana 提供原生模型与语音能力",
   "license": "MPL-2.0",
   "author": "Nyasers",
   "packageManager": "pnpm@12.4.1",
@@ -15,6 +15,7 @@
     "pack": "node scripts/pack.mjs",
     "release": "node build.mjs && node scripts/pack.mjs",
     "check": "node scripts/pack.mjs --check",
+    "test": "node --test tests/*.test.mjs",
     "icon": "node scripts/make-icon-png.mjs",
     "sync:vendor:sdk": "node scripts/sync-vendor-sdk.mjs"
   },

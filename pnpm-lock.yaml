@@ -332,8 +332,8 @@ packages:
     os: [win32]
 
   '@hana/app-sdk@file:vendor/hana-app-sdk/hana-app-sdk.tgz':
-    resolution: {integrity: sha512-SQtP0VozGH3cIVpFph/xGhGasXFtxupgoVYX8RvWnzzDgoKr9C4DSsm1cPJ+qU5zGhcFHtowsfJrKRD4l6fufQ==, tarball: file:vendor/hana-app-sdk/hana-app-sdk.tgz}
-    version: 1.1.111-beta
+    resolution: {integrity: sha512-7rjcwKVhJzS/sc3CiqTdjsAWxJUJsoFmLzB9swcEvk2Iw1m2DaKOTAXjWu47Wazcvd/vtS17T2u69P/aRcgH8g==, tarball: file:vendor/hana-app-sdk/hana-app-sdk.tgz}
+    version: 1.6.73-beta
     peerDependencies:
       react: '>=19'
       react-dom: '>=19'

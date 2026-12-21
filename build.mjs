@@ -10,7 +10,6 @@
 //   LICENSE                许可文本
 //   bin/index.mjs          App 主体（单文件，SDK 与 node: 内建之外无外部依赖）
 //   bin/oauth-callback.mjs 受管 runtime 入口（宿主以 node 直接执行，必须独立成文件）
-//   bin/port-probe.mjs     端口探针（主进程 spawn 它去 bind(0) 拿可绑端口）
 //
 // 代码全部收在 bin/ 下（与 DSHana 的 bin/app.mjs + bin/dsh.mjs 同形），根下只留契约件。
 // dist/ 不套 `<id>/` 一层：本地安装直接把 dist/ 当包目录用，zip 的根也就是它。
@@ -42,6 +41,8 @@ await build({
   platform: "node",
   format: "esm",
   target: "node22",
+  // 身份头版本号取 manifest.version：构建期注入成常量，产物里不用再猜版本。
+  define: { __APP_VERSION__: JSON.stringify(MANIFEST.version) },
   // node: 内建由运行时提供；只要包名外部化，内联的 SDK 就与宿主的 node_modules 无关。
   external: ["node:*"],
   // 交付产物开压缩（对齐 DSHana 的 `optimization.minimize=!0`）：这是安装包里的代码，
@@ -55,12 +56,13 @@ await build({
 // 受管 runtime 入口不进主 bundle：宿主按 entry 路径以 node 执行它，必须保持独立文件。
 await copyFile(join(ROOT, "src", "runtime", "oauth-callback.mjs"), join(BIN, "oauth-callback.mjs"));
 
-// 端口探针必须自包含且单独成文件：主进程没有 --allow-net，要 spawn 它去 bind(0) 拿号。
-// 它只依赖 node:net，无需打包。
-await copyFile(join(ROOT, "src", "bin", "port-probe.mjs"), join(BIN, "port-probe.mjs"));
-
 await copyFile(join(ROOT, "manifest.json"), join(DIST, "manifest.json"));
 await copyFile(join(ROOT, "icon.svg"), join(DIST, "icon.svg"));
+
+// 宿主 provider 图标目录（/api/apps/ui-contributions → providerIcons）从 ui/ 下取文件；
+// 它按 provider 贡献条目的 id 精确匹配，所以清单里用规范 id 声明了一条静态 provider 来携带图标。
+await mkdir(join(DIST, "ui"), { recursive: true });
+await copyFile(join(ROOT, "ui", "provider-icon.svg"), join(DIST, "ui", "provider-icon.svg"));
 
 // 许可证随包分发：MPL-2.0 要求把许可文本连同源码一起给出。
 if (!existsSync(join(ROOT, "LICENSE"))) {
@@ -90,5 +92,5 @@ if (!existsSync(entryPath)) {
   throw new Error(`manifest.entry = ${distManifest.entry}，但产物里没有这个文件（拒绝出包）`);
 }
 
-console.log("[build] " + DIST + " 已就绪（bin/index.mjs + bin/oauth-callback.mjs + bin/port-probe.mjs + 契约件）");
+console.log("[build] " + DIST + " 已就绪（bin/index.mjs + bin/oauth-callback.mjs + 契约件）");
 console.log("[build] minAppVersion = " + sdkVersion + "（跟 vendor 里的 SDK 快照走）");
