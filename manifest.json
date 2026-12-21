@@ -2,18 +2,18 @@
   "manifestVersion": 2,
   "id": "hana-deepseek-account",
   "name": "Hana DeepSeek Account",
-  "version": "0.1.1",
-  "description": "用 DeepSeek 帐号登录，为 Hana 提供原生模型路由",
+  "version": "0.2.0",
+  "description": "用 DeepSeek 帐号登录，为 Hana 提供原生模型与语音能力",
   "entry": "bin/index.mjs",
   "icon": "icon.svg",
-  "minAppVersion": "1.1.111-beta",
+  "minAppVersion": "1.6.73-beta",
   "capabilities": [
     "app/provider.provide",
     "app/provider.auth",
+    "app/media.provide",
     "app/runtime.execute",
     "app/runtime.local-machine",
-    "app/runtime.network",
-    "app/process.spawn"
+    "app/runtime.network"
   ],
   "network": {
     "allowedHosts": [
@@ -24,11 +24,94 @@
       "GET",
       "POST"
     ],
-    "allowLocalhost": true,
     "defaultTimeoutMs": 120000,
-    "maxResponseBytes": 16777216
+    "maxResponseBytes": 104857600
   },
   "contributes": {
+    "providers": [
+      {
+        "id": "app:hana-deepseek-account:deepseek-account",
+        "displayName": "DeepSeek Account",
+        "authType": "oauth",
+        "icon": "provider-icon.svg",
+        "capabilities": {
+          "chat": {}
+        }
+      },
+      {
+        "id": "app:hana-deepseek-account:deepseek-account-media",
+        "displayName": "DeepSeek Account Media",
+        "authType": "none",
+        "icon": "provider-icon.svg",
+        "capabilities": {
+          "media": {
+            "speechGeneration": {
+              "models": [
+                {
+                  "id": "deepseek-tts",
+                  "displayName": "DeepSeek TTS",
+                  "protocolId": "deepseek-account-tts",
+                  "inputs": [
+                    "text"
+                  ],
+                  "outputs": [
+                    "audio"
+                  ],
+                  "defaultVoiceId": "stella",
+                  "voices": [
+                    {
+                      "id": "stella",
+                      "displayName": "海星（女声）"
+                    },
+                    {
+                      "id": "tide",
+                      "displayName": "暗潮（男声）"
+                    }
+                  ],
+                  "modes": [
+                    {
+                      "id": "text2speech",
+                      "label": "Text to Speech",
+                      "parameterSchema": {
+                        "type": "object",
+                        "properties": {
+                          "voice": {
+                            "type": "string"
+                          },
+                          "format": {
+                            "type": "string",
+                            "enum": [
+                              "pcm",
+                              "wav"
+                            ],
+                            "default": "wav"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            "speechRecognition": {
+              "models": [
+                {
+                  "id": "deepseek-asr",
+                  "displayName": "DeepSeek ASR",
+                  "protocolId": "deepseek-account-asr",
+                  "inputs": [
+                    "audio"
+                  ],
+                  "outputs": [
+                    "text"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      }
+    ],
     "nativeProviders": [
       {
         "id": "deepseek-account",
@@ -66,7 +149,9 @@
               "output": 0,
               "cacheRead": 0,
               "cacheWrite": 0
-            }
+            },
+            "systemPromptUpdate": "in-history",
+            "toolUpdate": "addition-only"
           },
           {
             "id": "deepseek-v4-pro",
@@ -91,7 +176,9 @@
               "output": 0,
               "cacheRead": 0,
               "cacheWrite": 0
-            }
+            },
+            "systemPromptUpdate": "leading-only",
+            "toolUpdate": "leading-only"
           }
         ]
       }

@@ -45,7 +45,7 @@ const REQUIRED = [
   MANIFEST.icon,
   MANIFEST.entry, // bin/index.mjs
   "bin/oauth-callback.mjs", // 受管 runtime 入口
-  "bin/port-probe.mjs", // 端口探针
+  "ui/provider-icon.svg", // provider 列表图标（contributes.providers[].icon 指向 ui/ 相对路径）
   // MPL-2.0 要求随包附许可文本；源码分发时它是交付件的一部分，不是可选文档。
   "LICENSE",
 ];
